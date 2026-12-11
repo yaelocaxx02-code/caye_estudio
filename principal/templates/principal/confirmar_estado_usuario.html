@@ -1,0 +1,123 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Cambiar estado de usuario
+{% endblock %}
+
+{% block contenido %}
+
+{% if accion == 'desactivar' %}
+
+    <h1>Desactivar usuario</h1>
+
+    <p>Confirma la desactivación de la cuenta seleccionada.</p>
+
+{% else %}
+
+    <h1>Activar usuario</h1>
+
+    <p>Confirma la reactivación de la cuenta seleccionada.</p>
+
+{% endif %}
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'usuarios' %}" class="btn-secundario">
+        ← Volver a usuarios
+    </a>
+
+</div>
+
+<div class="contenedor-formulario">
+
+    <h2>Información de la cuenta</h2>
+
+    <p><strong>ID:</strong> {{ usuario.id }}</p>
+
+    <p><strong>Usuario:</strong> {{ usuario.username }}</p>
+
+    <p>
+        <strong>Nombre:</strong>
+        {{ usuario.get_full_name|default:"No registrado" }}
+    </p>
+
+    <p>
+        <strong>Estado actual:</strong>
+
+        {% if usuario.is_active %}
+
+            <span class="estado-activo">
+                Activo
+            </span>
+
+        {% else %}
+
+            <span class="estado-inactivo">
+                Inactivo
+            </span>
+
+        {% endif %}
+    </p>
+
+    {% if accion == 'desactivar' %}
+
+        <div class="aviso-desactivar">
+
+            <h3>¿Estás seguro de desactivar esta cuenta?</h3>
+
+            <p>
+                El usuario perderá el acceso al sistema.
+                Su información permanecerá almacenada
+                en la base de datos.
+            </p>
+
+        </div>
+
+    {% else %}
+
+        <div class="aviso-activar">
+
+            <h3>¿Estás seguro de activar esta cuenta?</h3>
+
+            <p>
+                El usuario podrá acceder nuevamente
+                al sistema con sus credenciales.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="accion" value="{{ accion }}">
+
+        <div class="acciones-formulario">
+
+            <a href="{% url 'usuarios' %}" class="btn-secundario">
+                Cancelar
+            </a>
+
+            {% if accion == 'desactivar' %}
+
+                <button type="submit" class="btn-desactivar">
+                    Confirmar desactivación
+                </button>
+
+            {% else %}
+
+                <button type="submit" class="btn-activar">
+                    Confirmar activación
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

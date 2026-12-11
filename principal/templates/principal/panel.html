@@ -1,0 +1,68 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Panel principal
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Panel principal</h1>
+
+<p>Bienvenido, {{ user.username }}.</p>
+
+<div class="tarjetas">
+
+    <!-- M02: GESTIÓN DE EXPEDIENTES -->
+
+    <a href="{% url 'expedientes' %}" class="tarjeta">
+
+        <h3>Expedientes</h3>
+
+        <p>Registro y gestión de expedientes.</p>
+
+    </a>
+
+
+    <!-- M03: GESTIÓN DE PLANILLAS -->
+
+    <a href="{% url 'planillas' %}" class="tarjeta">
+
+        <h3>Planillas</h3>
+
+        <p>Gestión de planillas e integrantes.</p>
+
+    </a>
+
+
+    <!-- M04: AUTOMATIZACIÓN DE DOCUMENTOS -->
+
+    <a href="{% url 'documentos' %}" class="tarjeta">
+
+        <h3>Documentos</h3>
+
+        <p>Generación, consulta y descarga de documentos Word.</p>
+
+    </a>
+
+
+    <!-- M05: CONSULTAS Y FILTROS -->
+
+    <a href="{% url 'consultas' %}" class="tarjeta">
+
+        <h3>Consultas</h3>
+
+        <p>Búsqueda avanzada y filtrado de expedientes,
+           planillas e integrantes.</p>
+
+    </a>
+
+</div>
+
+<div class="area-trabajo">
+
+    Selecciona un apartado para comenzar a trabajar.
+
+</div>
+
+{% endblock %}

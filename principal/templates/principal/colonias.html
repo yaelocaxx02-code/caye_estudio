@@ -1,0 +1,129 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Catálogo de colonias
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Catálogo de colonias</h1>
+
+<p>
+    Administra las colonias disponibles para el registro
+    de expedientes y procesos electivos.
+</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'expedientes' %}" class="btn-secundario">
+        Volver a expedientes
+    </a>
+
+    <a href="{% url 'nueva_colonia' %}" class="btn-principal">
+        + Nueva colonia
+    </a>
+
+</div>
+
+<p class="total-usuarios">
+    Total de colonias: {{ colonias|length }}
+</p>
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Nombre de la colonia</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for colonia in colonias %}
+
+                <tr>
+
+                    <td>{{ colonia.id }}</td>
+
+                    <td>{{ colonia.nombre }}</td>
+
+                    <td>
+
+                        {% if colonia.activa %}
+
+                            <span class="estado-activo">
+                                Activa
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+                                Inactiva
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-usuario">
+
+                            <a
+                                href="{% url 'editar_colonia' colonia.id %}"
+                                class="btn-editar"
+                            >
+                                Editar
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="4">
+
+                        <div class="tabla-vacia">
+
+                            <p>
+                                No hay colonias registradas.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="aviso-bitacora">
+
+    <p>
+        Las colonias inactivas no estarán disponibles
+        para nuevos expedientes, pero conservarán
+        sus registros históricos.
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Administración
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Administración</h1>
+
+<p>Gestión y mantenimiento del sistema.</p>
+
+<div class="tarjetas">
+
+    <a href="{% url 'usuarios' %}" class="tarjeta tarjeta-enlace">
+        <h2>Usuarios</h2>
+        <p>Gestión de cuentas y roles.</p>
+    </a>
+
+    <a href="{% url 'bitacora' %}" class="tarjeta tarjeta-enlace">
+        <h2>Bitácora</h2>
+        <p>Historial de acciones del sistema.</p>
+    </a>
+
+    <a href="{% url 'importaciones' %}" class="tarjeta tarjeta-enlace">
+        <h2>Importaciones</h2>
+        <p>Carga, validación e importación de registros históricos.</p>
+    </a>
+
+    <a href="{% url 'respaldos' %}" class="tarjeta tarjeta-enlace">
+        <h2>Respaldos</h2>
+        <p>Generación, historial y restauración controlada de respaldos.</p>
+    </a>
+
+</div>
+
+{% endblock %}

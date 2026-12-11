@@ -1,0 +1,170 @@
+
+{% extends 'principal/base.html' %}
+
+{% block content %}
+
+<div class="barra-usuarios">
+    <div>
+        <h1>Automatización documental</h1>
+        <p>Generación y gestión de documentos oficiales.</p>
+    </div>
+
+    <a href="{% url 'panel' %}" class="btn-secundario">
+        Volver al panel
+    </a>
+</div>
+
+<div class="aviso-operacion aviso-informativo">
+    <strong>Selección de expediente</strong>
+    <p>
+        Selecciona el expediente con el que deseas trabajar.
+        Podrás capturar información adicional, generar documentos
+        Word y consultar sus versiones anteriores.
+    </p>
+</div>
+
+<div class="contenedor-detalle">
+    <h2>Expedientes disponibles</h2>
+
+    <div class="campo-formulario">
+        <label for="buscar-expediente">
+            Buscar expediente
+        </label>
+
+        <input
+            type="search"
+            id="buscar-expediente"
+            placeholder="Número, colonia o proceso electivo"
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="contenedor-tabla">
+        <table class="tabla-usuarios tabla-expedientes tabla-documentos">
+            <thead>
+                <tr>
+                    <th>Número de expediente</th>
+                    <th>Colonia</th>
+                    <th>Proceso electivo</th>
+                    <th>Periodo</th>
+                    <th>Etapa actual</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="lista-expedientes">
+
+                {% for expediente in expedientes %}
+
+                <tr class="fila-documental">
+                    <td>
+                        {{ expediente.numero_expediente }}
+                    </td>
+
+                    <td>
+                        {{ expediente.colonia.nombre }}
+                    </td>
+
+                    <td>
+                        {{ expediente.proceso_electivo.nombre }}
+                    </td>
+
+                    <td>
+                        {{ expediente.proceso_electivo.periodo|default:"Sin periodo" }}
+                    </td>
+
+                    <td>
+                        <span class="etapa-expediente">
+                            {{ expediente.etapa|default:"Sin etapa" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a
+                            href="{% url 'documentos_expediente' expediente.id %}"
+                            class="btn-editar"
+                        >
+                            Gestionar documentos
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="tabla-vacia">
+                        No hay expedientes disponibles.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="sin-resultados" hidden>
+                    <td colspan="6" class="tabla-vacia">
+                        No se encontraron coincidencias.
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <p class="total-usuarios">
+        Expedientes disponibles:
+        <strong id="total-expedientes">
+            {{ expedientes|length }}
+        </strong>
+    </p>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const buscador = document.getElementById('buscar-expediente');
+
+        const filas = document.querySelectorAll('.fila-documental');
+
+        const contador = document.getElementById('total-expedientes');
+
+        const sinResultados = document.getElementById('sin-resultados');
+
+        function normalizar(texto) {
+            return texto
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        buscador.addEventListener('input', function () {
+
+            const consulta = normalizar(buscador.value);
+
+            let visibles = 0;
+
+            filas.forEach(function (fila) {
+
+                const contenido = normalizar(fila.textContent);
+
+                const coincide = contenido.includes(consulta);
+
+                fila.hidden = !coincide;
+
+                if (coincide) {
+                    visibles++;
+                }
+
+            });
+
+            contador.textContent = visibles;
+
+            sinResultados.hidden = (
+                visibles !== 0 || filas.length === 0
+            );
+
+        });
+
+    });
+</script>
+
+{% endblock %}

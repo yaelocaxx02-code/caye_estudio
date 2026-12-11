@@ -1,0 +1,315 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+{{ titulo_formulario }}
+{% endblock %}
+
+{% block contenido %}
+
+<h1>{{ titulo_formulario }}</h1>
+
+<p>
+    Completa los datos correspondientes.
+    Los campos marcados con (*) son obligatorios.
+</p>
+
+
+<!-- NAVEGACIÓN -->
+
+<div class="barra-usuarios">
+
+    <a href="{% url destino %}" class="btn-secundario">
+        Volver
+    </a>
+
+</div>
+
+
+<!-- AVISOS DE OPERACIONES CONTROLADAS -->
+
+{% if request.resolver_match.url_name == 'eliminar_expediente' %}
+
+    <div class="aviso-operacion aviso-peligro">
+
+        <h3>Eliminación controlada del expediente</h3>
+
+        <p>
+            Esta operación desactivará el expediente y dejará
+            de mostrarlo en las consultas habituales del sistema.
+        </p>
+
+        <p>
+            Los datos permanecerán almacenados para conservar
+            la integridad y trazabilidad de los registros.
+        </p>
+
+        <p>
+            Es obligatorio indicar el motivo de eliminación
+            y la referencia de autorización correspondiente.
+        </p>
+
+    </div>
+
+{% elif request.resolver_match.url_name == 'sustituir_integrante' %}
+
+    <div class="aviso-operacion aviso-advertencia">
+
+        <h3>Sustitución controlada de integrante</h3>
+
+        <p>
+            El nuevo integrante ocupará el mismo cargo y tipo
+            del integrante sustituido.
+        </p>
+
+        <p>
+            La información anterior se conservará en el
+            historial de sustituciones.
+        </p>
+
+        <p>
+            Debes registrar el motivo y la referencia
+            de autorización correspondiente.
+        </p>
+
+    </div>
+
+{% elif request.resolver_match.url_name == 'cambiar_etapa_expediente' %}
+
+    <div class="aviso-operacion aviso-advertencia">
+
+        <h3>Cambio de etapa del expediente</h3>
+
+        <p>
+            Selecciona la siguiente etapa disponible
+            e indica el motivo del cambio.
+        </p>
+
+        <p>
+            La operación quedará registrada en la bitácora
+            del sistema.
+        </p>
+
+        <p>
+            El cambio de etapa no constituye por sí mismo
+            una resolución jurídica o administrativa.
+        </p>
+
+    </div>
+
+{% elif request.resolver_match.url_name == 'nuevo_integrante' %}
+
+    <div class="aviso-operacion aviso-informativo">
+
+        <h3>Registro de integrante</h3>
+
+        <p>
+            Cada planilla puede contar con cinco integrantes
+            propietarios y cinco integrantes suplentes.
+        </p>
+
+        <p>
+            No se permite registrar dos integrantes activos
+            con el mismo cargo y tipo dentro de una planilla.
+        </p>
+
+    </div>
+
+{% endif %}
+
+
+<!-- FORMULARIO -->
+
+<div class="contenedor-formulario">
+
+    {% if registro %}
+
+        <div class="informacion-registro">
+
+            <p>
+                <strong>Registro:</strong> {{ registro }}
+            </p>
+
+            <p>
+                <strong>ID:</strong> {{ registro.id }}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <form method="post">
+
+        {% csrf_token %}
+
+
+        <!-- ERRORES GENERALES -->
+
+        {% if formulario.non_field_errors %}
+
+            <div class="error-formulario">
+
+                {% for error in formulario.non_field_errors %}
+
+                    <p>{{ error }}</p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- CAMPOS OCULTOS -->
+
+        {% for campo in formulario.hidden_fields %}
+
+            {{ campo }}
+
+            {% for error in campo.errors %}
+
+                <p class="error-formulario">
+                    {{ error }}
+                </p>
+
+            {% endfor %}
+
+        {% endfor %}
+
+
+        <!-- CAMPOS VISIBLES -->
+
+        {% for campo in formulario.visible_fields %}
+
+            <div class="campo-formulario">
+
+                {% if campo.field.widget.input_type == 'checkbox' %}
+
+                    <div class="campo-confirmacion">
+
+                        {{ campo }}
+
+                        <label for="{{ campo.id_for_label }}">
+
+                            {{ campo.label }}
+
+                            {% if campo.field.required %}
+
+                                <span class="campo-obligatorio">
+                                    *
+                                </span>
+
+                            {% endif %}
+
+                        </label>
+
+                    </div>
+
+                {% else %}
+
+                    <label for="{{ campo.id_for_label }}">
+
+                        {{ campo.label }}
+
+                        {% if campo.field.required %}
+
+                            <span class="campo-obligatorio">
+                                *
+                            </span>
+
+                        {% endif %}
+
+                    </label>
+
+                    {{ campo }}
+
+                {% endif %}
+
+
+                <!-- INFORMACIÓN DE AYUDA -->
+
+                {% if campo.help_text %}
+
+                    <div class="ayuda-formulario">
+
+                        {{ campo.help_text }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ERRORES DEL CAMPO -->
+
+                {% for error in campo.errors %}
+
+                    <p class="error-formulario">
+
+                        {{ error }}
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- ACCIONES DEL FORMULARIO -->
+
+        <div class="acciones-formulario">
+
+            <a href="{% url destino %}" class="btn-secundario">
+                Cancelar
+            </a>
+
+            {% if request.resolver_match.url_name == 'eliminar_expediente' %}
+
+                <button type="submit" class="btn-desactivar">
+
+                    Confirmar eliminación
+
+                </button>
+
+            {% elif request.resolver_match.url_name == 'sustituir_integrante' %}
+
+                <button type="submit" class="btn-principal">
+
+                    Confirmar sustitución
+
+                </button>
+
+            {% elif request.resolver_match.url_name == 'cambiar_etapa_expediente' %}
+
+                <button type="submit" class="btn-principal">
+
+                    Confirmar cambio de etapa
+
+                </button>
+
+            {% else %}
+
+                <button type="submit" class="btn-principal">
+
+                    {% if registro %}
+
+                        Guardar cambios
+
+                    {% else %}
+
+                        Guardar registro
+
+                    {% endif %}
+
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

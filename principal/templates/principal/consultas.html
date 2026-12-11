@@ -1,0 +1,360 @@
+
+{% extends 'principal/base.html' %}
+
+{% block content %}
+
+<div class="modulo-consultas">
+
+    <h1>Consultas y filtros</h1>
+
+    <p>
+        Consulta la información de expedientes, planillas
+        e integrantes registrados en el sistema.
+    </p>
+
+    <!-- FORMULARIO DE BÚSQUEDA -->
+
+    <div class="contenedor-filtros filtros-m05">
+
+        <form method="get"
+              action="{% url 'consultas' %}"
+              class="formulario-consultas">
+
+            {% if formulario.non_field_errors %}
+                <div class="error-formulario">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="cuadricula-filtros-m05">
+
+                {% for campo in formulario %}
+
+                    <div class="campo-formulario">
+
+                        <label for="{{ campo.id_for_label }}">
+                            {{ campo.label }}
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.help_text %}
+                            <div class="ayuda-formulario">
+                                {{ campo.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in campo.errors %}
+                            <div class="error-formulario">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="acciones-filtros">
+
+                <button type="submit" class="btn-principal">
+                    Buscar resultados
+                </button>
+
+                <a href="{% url 'consultas' %}"
+                   class="btn-secundario">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- INFORMACIÓN DE RESULTADOS -->
+
+    <div class="resumen-consultas">
+
+        <h2>Resultados de búsqueda</h2>
+
+        <p class="total-usuarios">
+            Expedientes encontrados:
+            <strong>{{ total_resultados }}</strong>
+        </p>
+
+        {% if filtro_demografico %}
+
+            <div class="aviso-operacion aviso-informativo">
+                Se muestran los integrantes que cumplen
+                simultáneamente los filtros demográficos
+                seleccionados.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- TABLA DE EXPEDIENTES -->
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-consultas">
+
+            <thead>
+
+                <tr>
+                    <th>Expediente</th>
+                    <th>Colonia</th>
+                    <th>Proceso electivo</th>
+                    <th>Periodo</th>
+                    <th>Fecha de recepción</th>
+                    <th>Etapa</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for expediente in expedientes %}
+
+                    <tr>
+
+                        <td>
+                            {{ expediente.numero_expediente }}
+                        </td>
+
+                        <td>
+                            {{ expediente.colonia.nombre }}
+                        </td>
+
+                        <td>
+                            {{ expediente.proceso_electivo.nombre }}
+                        </td>
+
+                        <td>
+                            {{ expediente.proceso_electivo.periodo|default:"Sin periodo" }}
+                        </td>
+
+                        <td>
+                            {{ expediente.fecha_recepcion|date:"d/m/Y"|default:"Sin fecha" }}
+                        </td>
+
+                        <td>
+                            <span class="etapa-expediente">
+                                {{ expediente.etapa|default:"Sin etapa" }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'detalle_expediente' expediente.id %}"
+                               class="btn-secundario">
+                                Ver expediente
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    <!-- PLANILLAS RELACIONADAS -->
+
+                    <tr class="fila-detalle-consulta">
+
+                        <td colspan="7">
+
+                            <details class="detalle-consulta">
+
+                                <summary>
+                                    Planillas relacionadas
+                                    ({{ expediente.planillas_consulta|length }})
+                                </summary>
+
+                                {% for planilla in expediente.planillas_consulta %}
+
+                                    <div class="planilla-consulta">
+
+                                        <div class="encabezado-planilla-consulta">
+
+                                            <h3>{{ planilla.nombre }}</h3>
+
+                                            <a href="{% url 'detalle_planilla' planilla.id %}"
+                                               class="btn-secundario">
+                                                Ver planilla
+                                            </a>
+
+                                        </div>
+
+                                        <p>
+                                            Integrantes mostrados:
+                                            {{ planilla.integrantes_consulta|length }}
+                                        </p>
+
+                                        <div class="contenedor-tabla">
+
+                                            <table class="tabla-usuarios tabla-integrantes-consulta">
+
+                                                <thead>
+
+                                                    <tr>
+                                                        <th>Nombre completo</th>
+                                                        <th>Tipo</th>
+                                                        <th>Cargo</th>
+                                                        <th>Edad</th>
+                                                        <th>Género</th>
+                                                        <th>Escolaridad</th>
+                                                    </tr>
+
+                                                </thead>
+
+                                                <tbody>
+
+                                                    {% for integrante in planilla.integrantes_consulta %}
+
+                                                        <tr>
+
+                                                            <td>
+                                                                {{ integrante.nombre_completo }}
+                                                            </td>
+
+                                                            <td>
+                                                                {{ integrante.get_tipo_display }}
+                                                            </td>
+
+                                                            <td>
+                                                                {{ integrante.get_cargo_display }}
+                                                            </td>
+
+                                                            <td>
+                                                                {{ integrante.edad|default_if_none:"Sin registro" }}
+                                                            </td>
+
+                                                            <td>
+                                                                {{ integrante.get_genero_display|default:"Sin registro" }}
+                                                            </td>
+
+                                                            <td>
+                                                                {{ integrante.get_escolaridad_display|default:"Sin registro" }}
+                                                            </td>
+
+                                                        </tr>
+
+                                                    {% empty %}
+
+                                                        <tr>
+                                                            <td colspan="6"
+                                                                class="tabla-vacia">
+                                                                No hay integrantes que mostrar.
+                                                            </td>
+                                                        </tr>
+
+                                                    {% endfor %}
+
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                    </div>
+
+                                {% empty %}
+
+                                    <p>
+                                        No hay planillas relacionadas
+                                        que coincidan con la consulta.
+                                    </p>
+
+                                {% endfor %}
+
+                            </details>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="tabla-vacia">
+
+                            {% if formulario.errors %}
+
+                                Corrige los filtros indicados
+                                para realizar la consulta.
+
+                            {% else %}
+
+                                No se encontraron expedientes
+                                que coincidan con los filtros.
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PAGINACIÓN -->
+
+    {% if pagina.paginator.num_pages > 1 %}
+
+        <nav class="paginacion-consultas"
+             aria-label="Paginación de resultados">
+
+            {% if pagina.has_previous %}
+
+                <a class="btn-secundario"
+                   href="?{% if parametros_filtros %}{{ parametros_filtros }}&amp;{% endif %}page=1">
+                    Primera
+                </a>
+
+                <a class="btn-secundario"
+                   href="?{% if parametros_filtros %}{{ parametros_filtros }}&amp;{% endif %}page={{ pagina.previous_page_number }}">
+                    Anterior
+                </a>
+
+            {% endif %}
+
+            <span class="indicador-pagina">
+
+                Página {{ pagina.number }}
+                de {{ pagina.paginator.num_pages }}
+
+            </span>
+
+            {% if pagina.has_next %}
+
+                <a class="btn-secundario"
+                   href="?{% if parametros_filtros %}{{ parametros_filtros }}&amp;{% endif %}page={{ pagina.next_page_number }}">
+                    Siguiente
+                </a>
+
+                <a class="btn-secundario"
+                   href="?{% if parametros_filtros %}{{ parametros_filtros }}&amp;{% endif %}page={{ pagina.paginator.num_pages }}">
+                    Última
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

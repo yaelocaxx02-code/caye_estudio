@@ -1,0 +1,678 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Detalle de la planilla
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Detalle de la planilla</h1>
+
+<p>
+    Consulta la información de la planilla, sus integrantes
+    y el historial de sustituciones.
+</p>
+
+
+<!-- ACCIONES PRINCIPALES -->
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'planillas' %}" class="btn-secundario">
+        Volver a planillas
+    </a>
+
+    <a
+        href="{% url 'detalle_expediente' planilla.expediente.id %}"
+        class="btn-secundario"
+    >
+        Consultar expediente
+    </a>
+
+    {% if planilla.activa and planilla.expediente.activo and planilla.expediente.etapa != 'Concluido' %}
+
+        <a
+            href="{% url 'editar_planilla' planilla.id %}"
+            class="btn-editar"
+        >
+            Editar planilla
+        </a>
+
+        {% if not planilla.completa %}
+
+            <a
+                href="{% url 'nuevo_integrante' planilla.id %}"
+                class="btn-principal"
+            >
+                Registrar integrante
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<!-- INFORMACIÓN GENERAL -->
+
+<div class="contenedor-detalle">
+
+    <h2>Información general</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+            <strong>ID de la planilla</strong>
+            <p>{{ planilla.id }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Nombre de la planilla</strong>
+            <p>{{ planilla.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Número de expediente</strong>
+            <p>{{ planilla.expediente.numero_expediente }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Colonia</strong>
+            <p>{{ planilla.expediente.colonia.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Proceso electivo</strong>
+            <p>{{ planilla.expediente.proceso_electivo.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Periodo</strong>
+            <p>
+                {{ planilla.expediente.proceso_electivo.periodo|default:"Sin definir" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Etapa del expediente</strong>
+            <p>
+                {{ planilla.expediente.etapa|default:"Sin definir" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+
+            <strong>Solicitud escrita</strong>
+
+            <p>
+                {% if planilla.solicitud_escrita %}
+
+                    <span class="estado-activo">
+                        Entregada
+                    </span>
+
+                {% else %}
+
+                    <span class="estado-inactivo">
+                        Pendiente
+                    </span>
+
+                {% endif %}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ESTADO DE INTEGRACIÓN -->
+
+<div class="contenedor-detalle">
+
+    <h2>Estado de integración</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+
+            <strong>Integrantes propietarios</strong>
+
+            <p>{{ planilla.total_propietarios }} de 5</p>
+
+            <progress
+                value="{{ planilla.total_propietarios }}"
+                max="5"
+            ></progress>
+
+        </div>
+
+        <div class="dato-detalle">
+
+            <strong>Integrantes suplentes</strong>
+
+            <p>{{ planilla.total_suplentes }} de 5</p>
+
+            <progress
+                value="{{ planilla.total_suplentes }}"
+                max="5"
+            ></progress>
+
+        </div>
+
+        <div class="dato-detalle">
+
+            <strong>Estado de integración</strong>
+
+            <p>
+
+                {% if planilla.completa %}
+
+                    <span class="estado-activo">
+                        Planilla completa
+                    </span>
+
+                {% else %}
+
+                    <span class="estado-inactivo">
+                        Planilla incompleta
+                    </span>
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <p>
+        El estado de integración únicamente indica si están
+        registrados los cinco propietarios y cinco suplentes.
+        No constituye una aprobación de procedencia o validez.
+    </p>
+
+</div>
+
+
+<!-- INTEGRANTES PROPIETARIOS -->
+
+<div class="contenedor-detalle">
+
+    <h2>Integrantes propietarios</h2>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-integrantes">
+
+            <thead>
+
+                <tr>
+                    <th>Cargo</th>
+                    <th>Nombre completo</th>
+                    <th>Edad</th>
+                    <th>Género</th>
+                    <th>Escolaridad</th>
+                    <th>INE</th>
+                    <th>Constancia de vecindad</th>
+                    <th>Acta de nacimiento</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for integrante in propietarios %}
+
+                    <tr>
+
+                        <td>
+                            {{ integrante.get_cargo_display }}
+                        </td>
+
+                        <td>
+                            {{ integrante.nombre_completo }}
+                        </td>
+
+                        <td>
+                            {{ integrante.edad|default_if_none:"Sin registrar" }}
+                        </td>
+
+                        <td>
+                            {{ integrante.get_genero_display|default:"Sin registrar" }}
+                        </td>
+
+                        <td>
+                            {{ integrante.get_escolaridad_display|default:"Sin registrar" }}
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_ine %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_constancia_vecindad %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_acta_nacimiento %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if planilla.activa and planilla.expediente.activo and planilla.expediente.etapa != 'Concluido' %}
+
+                                <div class="acciones-usuario">
+
+                                    <a
+                                        href="{% url 'editar_integrante' integrante.id %}"
+                                        class="btn-editar"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    {% if es_administrador %}
+
+                                        <a
+                                            href="{% url 'sustituir_integrante' integrante.id %}"
+                                            class="btn-secundario"
+                                        >
+                                            Sustituir
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% else %}
+
+                                Solo consulta
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="9" class="tabla-vacia">
+
+                            No hay integrantes propietarios registrados.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- INTEGRANTES SUPLENTES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Integrantes suplentes</h2>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-integrantes">
+
+            <thead>
+
+                <tr>
+                    <th>Cargo</th>
+                    <th>Nombre completo</th>
+                    <th>Edad</th>
+                    <th>Género</th>
+                    <th>Escolaridad</th>
+                    <th>INE</th>
+                    <th>Constancia de vecindad</th>
+                    <th>Acta de nacimiento</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for integrante in suplentes %}
+
+                    <tr>
+
+                        <td>
+                            {{ integrante.get_cargo_display }}
+                        </td>
+
+                        <td>
+                            {{ integrante.nombre_completo }}
+                        </td>
+
+                        <td>
+                            {{ integrante.edad|default_if_none:"Sin registrar" }}
+                        </td>
+
+                        <td>
+                            {{ integrante.get_genero_display|default:"Sin registrar" }}
+                        </td>
+
+                        <td>
+                            {{ integrante.get_escolaridad_display|default:"Sin registrar" }}
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_ine %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_constancia_vecindad %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if integrante.entrega_acta_nacimiento %}
+
+                                <span class="estado-activo">Sí</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">No</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if planilla.activa and planilla.expediente.activo and planilla.expediente.etapa != 'Concluido' %}
+
+                                <div class="acciones-usuario">
+
+                                    <a
+                                        href="{% url 'editar_integrante' integrante.id %}"
+                                        class="btn-editar"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    {% if es_administrador %}
+
+                                        <a
+                                            href="{% url 'sustituir_integrante' integrante.id %}"
+                                            class="btn-secundario"
+                                        >
+                                            Sustituir
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% else %}
+
+                                Solo consulta
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="9" class="tabla-vacia">
+
+                            No hay integrantes suplentes registrados.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- HISTORIAL DE SUSTITUCIONES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Historial de sustituciones</h2>
+
+    <p>
+        Consulta los cambios de integrantes realizados
+        durante el proceso electivo.
+    </p>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-sustituciones">
+
+            <thead>
+
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Cargo</th>
+                    <th>Tipo</th>
+                    <th>Integrante anterior</th>
+                    <th>Nuevo integrante</th>
+                    <th>Motivo</th>
+                    <th>Referencia de autorización</th>
+                    <th>Usuario responsable</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for sustitucion in sustituciones %}
+
+                    <tr>
+
+                        <td>
+                            {{ sustitucion.fecha_hora|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.integrante_anterior.get_cargo_display }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.integrante_anterior.get_tipo_display }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.integrante_anterior.nombre_completo }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.integrante_nuevo.nombre_completo }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.motivo|linebreaksbr }}
+                        </td>
+
+                        <td>
+                            {{ sustitucion.referencia_autorizacion }}
+                        </td>
+
+                        <td>
+
+                            {% if sustitucion.realizado_por %}
+
+                                {{ sustitucion.realizado_por.username }}
+
+                            {% else %}
+
+                                Usuario no disponible
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="tabla-vacia">
+
+                            No se han realizado sustituciones
+                            en esta planilla.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- OBSERVACIONES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Observaciones</h2>
+
+    <div class="observaciones-expediente">
+
+        {{ planilla.observaciones|default:"No hay observaciones registradas."|linebreaksbr }}
+
+    </div>
+
+</div>
+
+
+<!-- CONTROL DEL REGISTRO -->
+
+<div class="contenedor-detalle">
+
+    <h2>Control del registro</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+
+            <strong>Registrado por</strong>
+
+            <p>
+
+                {% if planilla.creado_por %}
+
+                    {{ planilla.creado_por.username }}
+
+                {% else %}
+
+                    Usuario no disponible
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <div class="dato-detalle">
+
+            <strong>Fecha de registro</strong>
+
+            <p>
+                {{ planilla.fecha_registro|date:"d/m/Y H:i" }}
+            </p>
+
+        </div>
+
+        <div class="dato-detalle">
+
+            <strong>Última modificación</strong>
+
+            <p>
+                {{ planilla.fecha_modificacion|date:"d/m/Y H:i" }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

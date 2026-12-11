@@ -1,0 +1,561 @@
+
+{% extends 'principal/base.html' %}
+
+{% block content %}
+
+<div class="barra-usuarios">
+    <div>
+        <h1>Gestión documental</h1>
+        <p>Automatización de documentos oficiales.</p>
+    </div>
+
+    <a href="{% url 'documentos' %}" class="btn-secundario">
+        Volver a documentos
+    </a>
+</div>
+
+
+<!-- INFORMACIÓN DEL EXPEDIENTE -->
+
+<div class="contenedor-detalle">
+
+    <h2>Información del expediente</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+            <strong>Número de expediente</strong>
+            <p>{{ expediente.numero_expediente }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Colonia</strong>
+            <p>{{ expediente.colonia.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Proceso electivo</strong>
+            <p>{{ expediente.proceso_electivo.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Periodo</strong>
+            <p>{{ expediente.proceso_electivo.periodo|default:"Sin periodo" }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Etapa actual</strong>
+            <p>{{ expediente.etapa|default:"Sin etapa" }}</p>
+        </div>
+
+    </div>
+
+    <a
+        href="{% url 'detalle_expediente' expediente.id %}"
+        class="btn-secundario"
+    >
+        Consultar expediente
+    </a>
+
+</div>
+
+
+<!-- AVISO GENERAL -->
+
+<div class="aviso-operacion aviso-informativo">
+
+    <strong>Reutilización de información</strong>
+
+    <p>
+        Los documentos se generan utilizando la información
+        registrada en el sistema. Captura únicamente los datos
+        adicionales correspondientes a cada etapa.
+    </p>
+
+    <p>
+        Al generar nuevamente un documento, se conservarán
+        las versiones anteriores.
+    </p>
+
+</div>
+
+
+{% if expediente.etapa == 'Concluido' %}
+
+<div class="aviso-operacion aviso-advertencia">
+
+    <strong>Expediente concluido</strong>
+
+    <p>
+        La captura de información está restringida.
+        Puedes consultar y descargar los documentos almacenados.
+    </p>
+
+</div>
+
+{% else %}
+
+
+<!-- CAPTURA DE INFORMACIÓN POR PLANILLA -->
+
+<div class="contenedor-detalle">
+
+    <h2>Información documental de planillas</h2>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-documentos">
+
+            <thead>
+                <tr>
+                    <th>Planilla</th>
+                    <th>Integración</th>
+                    <th>Recepción</th>
+                    <th>Procedencia</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for planilla in planillas %}
+
+                <tr>
+
+                    <td>{{ planilla.nombre }}</td>
+
+                    <td>
+
+                        {% if planilla.completa %}
+
+                        <span class="estado-activo">
+                            Completa
+                        </span>
+
+                        {% else %}
+
+                        <span class="estado-inactivo">
+                            Incompleta
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{% url 'captura_documental_planilla' expediente.id 'recepcion' planilla.id %}"
+                            class="btn-editar"
+                        >
+                            Capturar / editar
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{% url 'captura_documental_planilla' expediente.id 'procedencia' planilla.id %}"
+                            class="btn-editar"
+                        >
+                            Registrar resolución
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="tabla-vacia">
+                        No existen planillas registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- INFORMACIÓN ELECTORAL -->
+
+<div class="contenedor-detalle">
+
+    <h2>Información del proceso electoral</h2>
+
+    <div class="cuadricula-documental">
+
+        <div class="tarjeta-documental">
+
+            <h3>Datos de la elección</h3>
+
+            <p>
+                Información general, autoridades, fechas,
+                planeación y datos de la jornada electoral.
+            </p>
+
+            <a
+                href="{% url 'captura_documental' expediente.id 'eleccion' %}"
+                class="btn-principal"
+            >
+                Capturar / editar datos
+            </a>
+
+        </div>
+
+        {% if eleccion %}
+
+        <div class="tarjeta-documental">
+
+            <h3>Resultados electorales</h3>
+
+            <p>
+                Registro de los votos obtenidos por las
+                planillas participantes.
+            </p>
+
+            <a
+                href="{% url 'captura_documental' expediente.id 'resultado' %}"
+                class="btn-principal"
+            >
+                Registrar resultado
+            </a>
+
+        </div>
+
+        <div class="tarjeta-documental">
+
+            <h3>Resolución de validez</h3>
+
+            <p>
+                Captura de la resolución determinada por
+                la autoridad correspondiente.
+            </p>
+
+            <a
+                href="{% url 'captura_documental' expediente.id 'validez' %}"
+                class="btn-principal"
+            >
+                Capturar resolución
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% if not eleccion %}
+
+    <div class="aviso-operacion aviso-advertencia">
+
+        <p>
+            Registra primero los datos de la elección
+            para habilitar la captura de resultados y
+            la resolución de validez.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- RESULTADOS REGISTRADOS -->
+
+{% if eleccion %}
+
+<div class="contenedor-detalle">
+
+    <h2>Resultados registrados</h2>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-documentos">
+
+            <thead>
+                <tr>
+                    <th>Planilla</th>
+                    <th>Votos obtenidos</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for resultado in resultados %}
+
+                <tr>
+
+                    <td>{{ resultado.planilla.nombre }}</td>
+
+                    <td>{{ resultado.votos }}</td>
+
+                    <td>
+
+                        <a
+                            href="{% url 'captura_documental_resultado' expediente.id 'resultado' resultado.id %}"
+                            class="btn-editar"
+                        >
+                            Editar resultado
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3" class="tabla-vacia">
+                        No hay resultados registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- GENERACIÓN DOCUMENTAL -->
+
+<div class="contenedor-detalle">
+
+    <h2>Generar documento oficial</h2>
+
+    <p>
+        Selecciona el formato que deseas generar.
+        El sistema verificará la información necesaria
+        antes de crear el archivo Word.
+    </p>
+
+    <form method="post" class="formulario-documental">
+
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+
+        <div class="aviso-operacion aviso-peligro">
+
+            {% for error in formulario.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+        {% for campo in formulario.hidden_fields %}
+
+            {{ campo }}
+
+            {% for error in campo.errors %}
+                <p class="error-formulario">{{ error }}</p>
+            {% endfor %}
+
+        {% endfor %}
+
+        {% for campo in formulario.visible_fields %}
+
+        <div class="campo-formulario">
+
+            <label for="{{ campo.id_for_label }}">
+                {{ campo.label }}
+
+                {% if campo.field.required %}
+                    *
+                {% endif %}
+            </label>
+
+            {{ campo }}
+
+            {% if campo.help_text %}
+
+            <small class="ayuda-formulario">
+                {{ campo.help_text }}
+            </small>
+
+            {% endif %}
+
+            {% for error in campo.errors %}
+
+            <p class="error-formulario">
+                {{ error }}
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        <div class="acciones-formulario">
+
+            <button type="submit" class="btn-principal">
+                Generar documento Word
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+<!-- FORMATOS DOCUMENTALES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Formatos oficiales disponibles</h2>
+
+    <div class="cuadricula-documental">
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">01</span>
+            <h3>Acta de recepción</h3>
+            <p>Solicitud de registro de planilla.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">02</span>
+            <h3>Dictamen de procedencia</h3>
+            <p>Resolución de procedencia de la planilla.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">03</span>
+            <h3>Constancia de procedencia</h3>
+            <p>Constancia correspondiente al registro procedente.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">04</span>
+            <h3>Convenio de mesa de planeación</h3>
+            <p>Acuerdos para la organización de la elección.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">05</span>
+            <h3>Acta de cómputo final</h3>
+            <p>Registro de los resultados electorales.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">06</span>
+            <h3>Dictamen de validez</h3>
+            <p>Resolución de la autoridad competente.</p>
+        </div>
+
+        <div class="tarjeta-documental">
+            <span class="numero-documento">07</span>
+            <h3>Constancia de mayoría</h3>
+            <p>Constancia de la planilla ganadora.</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- HISTORIAL DE VERSIONES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Historial de documentos generados</h2>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios tabla-documentos">
+
+            <thead>
+
+                <tr>
+                    <th>Documento</th>
+                    <th>Planilla</th>
+                    <th>Versión</th>
+                    <th>Archivo</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for documento in documentos %}
+
+                <tr>
+
+                    <td>
+                        {{ documento.get_tipo_display }}
+                    </td>
+
+                    <td>
+                        {{ documento.planilla.nombre|default:"General" }}
+                    </td>
+
+                    <td>
+                        <span class="version-documento">
+                            V{{ documento.version }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ documento.nombre_archivo }}
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{% url 'descargar_documento' documento.id %}"
+                            class="btn-editar"
+                        >
+                            Descargar Word
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5" class="tabla-vacia">
+                        Todavía no se han generado documentos.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="total-usuarios">
+        Versiones almacenadas: {{ documentos|length }}
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,413 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Detalle del expediente
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Detalle del expediente</h1>
+
+<p>
+    Consulta la información, las planillas y el historial
+    del expediente.
+</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'expedientes' %}" class="btn-secundario">
+        Volver a expedientes
+    </a>
+
+    {% if expediente.activo %}
+
+        {% if expediente.etapa != 'Concluido' %}
+
+            <a
+                href="{% url 'editar_expediente' expediente.id %}"
+                class="btn-principal"
+            >
+                Editar expediente
+            </a>
+
+            <a
+                href="{% url 'cambiar_etapa_expediente' expediente.id %}"
+                class="btn-secundario"
+            >
+                Cambiar etapa
+            </a>
+
+        {% endif %}
+
+        {% if es_administrador %}
+
+            <a
+                href="{% url 'eliminar_expediente' expediente.id %}"
+                class="btn-desactivar"
+            >
+                Eliminar expediente
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<!-- INFORMACIÓN GENERAL -->
+
+<div class="contenedor-detalle">
+
+    <h2>Información general</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+            <strong>ID del registro</strong>
+            <p>{{ expediente.id }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Número de expediente</strong>
+            <p>{{ expediente.numero_expediente }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Colonia</strong>
+            <p>{{ expediente.colonia.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Proceso electivo</strong>
+            <p>{{ expediente.proceso_electivo.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Periodo</strong>
+            <p>
+                {{ expediente.proceso_electivo.periodo|default:"Sin definir" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Etapa del proceso</strong>
+            <p>
+                {{ expediente.etapa|default:"Sin definir" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Estado del expediente</strong>
+
+            <p>
+                {% if expediente.activo %}
+                    <span class="estado-activo">Activo</span>
+                {% else %}
+                    <span class="estado-inactivo">Inactivo</span>
+                {% endif %}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FECHAS DEL EXPEDIENTE -->
+
+<div class="contenedor-detalle">
+
+    <h2>Fechas del expediente</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+            <strong>Fecha de recepción</strong>
+            <p>
+                {{ expediente.fecha_recepcion|date:"d/m/Y"|default:"Sin registrar" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Hora de recepción</strong>
+            <p>
+                {{ expediente.hora_recepcion|time:"H:i"|default:"Sin registrar" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Fecha de elección</strong>
+            <p>
+                {{ expediente.proceso_electivo.fecha_eleccion|date:"d/m/Y"|default:"Sin definir" }}
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PLANILLAS ASOCIADAS -->
+
+<div class="contenedor-detalle">
+
+    <h2>Planillas asociadas</h2>
+
+    <p>
+        Consulta las planillas registradas en este expediente
+        y el estado de integración de sus integrantes.
+    </p>
+
+    <div class="barra-usuarios">
+
+        <a href="{% url 'planillas' %}" class="btn-secundario">
+            Consultar planillas
+        </a>
+
+        {% if expediente.activo and expediente.etapa != 'Concluido' %}
+
+            <a
+                href="{% url 'nueva_planilla_expediente' expediente.id %}"
+                class="btn-principal"
+            >
+                Registrar planilla
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre de la planilla</th>
+                    <th>Propietarios</th>
+                    <th>Suplentes</th>
+                    <th>Integración</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for planilla in planillas %}
+
+                    <tr>
+
+                        <td>{{ planilla.id }}</td>
+
+                        <td>{{ planilla.nombre }}</td>
+
+                        <td>
+                            {{ planilla.total_propietarios }} / 5
+                        </td>
+
+                        <td>
+                            {{ planilla.total_suplentes }} / 5
+                        </td>
+
+                        <td>
+
+                            {% if planilla.completa %}
+
+                                <span class="estado-activo">
+                                    Completa
+                                </span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">
+                                    Incompleta
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <div class="acciones-usuario">
+
+                                <a
+                                    href="{% url 'detalle_planilla' planilla.id %}"
+                                    class="btn-secundario"
+                                >
+                                    Consultar
+                                </a>
+
+                                {% if expediente.activo and expediente.etapa != 'Concluido' %}
+
+                                    <a
+                                        href="{% url 'editar_planilla' planilla.id %}"
+                                        class="btn-editar"
+                                    >
+                                        Editar
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="tabla-vacia">
+                            No hay planillas registradas
+                            en este expediente.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- OBSERVACIONES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Observaciones</h2>
+
+    <div class="observaciones-expediente">
+
+        {{ expediente.observaciones|default:"No hay observaciones registradas."|linebreaksbr }}
+
+    </div>
+
+</div>
+
+
+<!-- CONTROL DEL REGISTRO -->
+
+<div class="contenedor-detalle">
+
+    <h2>Control del registro</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+
+            <strong>Registrado por</strong>
+
+            <p>
+
+                {% if expediente.creado_por %}
+
+                    {{ expediente.creado_por.username }}
+
+                {% else %}
+
+                    Usuario no disponible
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Fecha de registro en el sistema</strong>
+            <p>
+                {{ expediente.fecha_registro|date:"d/m/Y H:i" }}
+            </p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Última modificación</strong>
+            <p>
+                {{ expediente.fecha_modificacion|date:"d/m/Y H:i" }}
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- HISTORIAL DE MODIFICACIONES -->
+
+<div class="contenedor-detalle">
+
+    <h2>Historial de modificaciones</h2>
+
+    <p>
+        Registro de las acciones realizadas sobre el expediente.
+        Esta información es únicamente de consulta.
+    </p>
+
+    <div class="contenedor-tabla">
+
+        <table class="tabla-usuarios">
+
+            <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Usuario responsable</th>
+                    <th>Acción</th>
+                    <th>Descripción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for registro in historial %}
+
+
+                    <tr>
+
+                        <td>
+                            {{ registro.fecha_hora|date:"d/m/Y H:i:s" }}
+                        </td>
+
+                        <td>
+                            {{ registro.nombre_usuario }}
+                        </td>
+
+                        <td>
+                            {{ registro.accion }}
+                        </td>
+
+                        <td>
+                            {{ registro.descripcion|linebreaksbr }}
+                        </td>
+
+                    </tr>
+
+
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="tabla-vacia">
+                            No hay movimientos registrados.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

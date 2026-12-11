@@ -1,0 +1,308 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Gestión de planillas
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Gestión de planillas</h1>
+
+<p>
+    Registra, consulta y administra las planillas
+    participantes en los procesos electivos.
+</p>
+
+
+<!-- ACCIONES PRINCIPALES -->
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'panel' %}" class="btn-secundario">
+        Volver al panel
+    </a>
+
+    <a href="{% url 'expedientes' %}" class="btn-secundario">
+        Consultar expedientes
+    </a>
+
+    <a href="{% url 'nueva_planilla' %}" class="btn-principal">
+        Registrar planilla
+    </a>
+
+</div>
+
+
+<!-- FILTROS DE BÚSQUEDA -->
+
+<div class="contenedor-filtros">
+
+    <h2>Buscar planillas</h2>
+
+    <form method="GET" class="formulario-filtros">
+
+        <div class="campo-formulario">
+
+            <label for="id_q">
+                Buscar por planilla, integrante, colonia o expediente
+            </label>
+
+            <input
+                type="text"
+                name="q"
+                id="id_q"
+                value="{{ request.GET.q }}"
+                placeholder="Introduce un término de búsqueda"
+                maxlength="200"
+            >
+
+        </div>
+
+        <div class="campo-formulario">
+
+            <label for="{{ filtros.expediente.id_for_label }}">
+                Expediente
+            </label>
+
+            {{ filtros.expediente }}
+
+            {% for error in filtros.expediente.errors %}
+                <p class="error-formulario">{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        <div class="campo-formulario">
+
+            <label for="id_estado">
+                Estado de integración
+            </label>
+
+            <select name="estado" id="id_estado">
+
+                <option value="">
+                    Todas las planillas
+                </option>
+
+                <option
+                    value="completa"
+                    {% if request.GET.estado == 'completa' %}selected{% endif %}
+                >
+                    Completa
+                </option>
+
+                <option
+                    value="incompleta"
+                    {% if request.GET.estado == 'incompleta' %}selected{% endif %}
+                >
+                    Incompleta
+                </option>
+
+            </select>
+
+        </div>
+
+        {% if filtros.errors %}
+
+            <div class="error-formulario">
+                {{ filtros.errors }}
+            </div>
+
+        {% endif %}
+
+        <div class="acciones-filtros">
+
+            <button type="submit" class="btn-principal">
+                Buscar
+            </button>
+
+            <a href="{% url 'planillas' %}" class="btn-secundario">
+                Limpiar filtros
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- TOTAL DE REGISTROS -->
+
+<p class="total-usuarios">
+
+    Total de planillas encontradas:
+
+    <strong>{{ planillas|length }}</strong>
+
+</p>
+
+
+<!-- TABLA DE PLANILLAS -->
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios tabla-planillas">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Planilla</th>
+                <th>Expediente</th>
+                <th>Colonia</th>
+                <th>Propietarios</th>
+                <th>Suplentes</th>
+                <th>Integración</th>
+                <th>Solicitud escrita</th>
+                <th>Acciones</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for planilla in planillas %}
+
+                <tr>
+
+                    <td>{{ planilla.id }}</td>
+
+                    <td>
+                        <strong>{{ planilla.nombre }}</strong>
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'detalle_expediente' planilla.expediente.id %}">
+
+                            {{ planilla.expediente.numero_expediente }}
+
+                        </a>
+
+                    </td>
+
+                    <td>
+                        {{ planilla.expediente.colonia.nombre }}
+                    </td>
+
+                    <td>
+                        {{ planilla.total_propietarios }} / 5
+                    </td>
+
+                    <td>
+                        {{ planilla.total_suplentes }} / 5
+                    </td>
+
+                    <td>
+
+                        {% if planilla.completa %}
+
+                            <span class="estado-activo">
+                                Completa
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+                                Incompleta
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if planilla.solicitud_escrita %}
+
+                            <span class="estado-activo">
+                                Entregada
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+                                Pendiente
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-usuario">
+
+                            <a
+                                href="{% url 'detalle_planilla' planilla.id %}"
+                                class="btn-secundario"
+                            >
+                                Consultar
+                            </a>
+
+                            {% if planilla.activa and planilla.expediente.activo and planilla.expediente.etapa != 'Concluido' %}
+
+                                <a
+                                    href="{% url 'editar_planilla' planilla.id %}"
+                                    class="btn-editar"
+                                >
+                                    Editar
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="9" class="tabla-vacia">
+
+                        No se encontraron planillas
+                        con los criterios seleccionados.
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- AVISO INFORMATIVO -->
+
+<div class="contenedor-detalle">
+
+    <h2>Integración de planillas</h2>
+
+    <p>
+        Cada planilla deberá estar integrada por cinco
+        integrantes propietarios y cinco integrantes suplentes.
+    </p>
+
+    <p>
+        El sistema mostrará automáticamente el estado de
+        integración conforme a los integrantes activos
+        registrados.
+    </p>
+
+    <p>
+        Una planilla completa no implica automáticamente
+        la aprobación de su procedencia o validez.
+    </p>
+
+</div>
+
+{% endblock %}

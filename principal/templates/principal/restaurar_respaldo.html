@@ -1,0 +1,331 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Restauración de respaldo
+{% endblock %}
+
+{% block content %}
+
+<div class="modulo-m06">
+
+    <h1>Restauración de respaldo</h1>
+
+    <p>
+        Verifica la información del respaldo seleccionado
+        antes de autorizar la restauración.
+    </p>
+
+    <div class="barra-usuarios">
+
+        <a href="{% url 'respaldos' %}"
+           class="btn-secundario">
+            Volver a respaldos
+        </a>
+
+    </div>
+
+    <div class="aviso-operacion aviso-peligro">
+
+        <strong>Advertencia: operación administrativa sensible</strong>
+
+        <p>
+            Una restauración puede reemplazar la información
+            existente en la base de datos de destino.
+        </p>
+
+        <p>
+            Por seguridad, esta versión únicamente permite
+            restauraciones sobre una base de datos de
+            pruebas independiente.
+        </p>
+
+        <p>
+            La base de datos operativa no será reemplazada.
+        </p>
+
+    </div>
+
+    <div class="contenedor-detalle">
+
+        <h2>Información del respaldo seleccionado</h2>
+
+        <div class="cuadricula-detalle">
+
+            <div class="dato-detalle">
+
+                <span>ID del respaldo</span>
+
+                <strong>{{ respaldo.id }}</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Nombre del archivo</span>
+
+                <strong>{{ respaldo.nombre_archivo }}</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Tipo de respaldo</span>
+
+                <strong>{{ respaldo.get_tipo_display }}</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Base de datos de origen</span>
+
+                <strong>{{ respaldo.nombre_base_datos }}</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Fecha de generación</span>
+
+                <strong>
+                    {{ respaldo.fecha_inicio|date:"d/m/Y H:i:s" }}
+                </strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Usuario responsable</span>
+
+                <strong>
+                    {{ respaldo.nombre_usuario|default:"Sistema" }}
+                </strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Tamaño del archivo</span>
+
+                <strong>
+                    {{ respaldo.tamano_bytes|filesizeformat }}
+                </strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Estado del respaldo</span>
+
+                <strong class="estado-m06 estado-m06-valido">
+
+                    {{ respaldo.get_estado_display }}
+
+                </strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Huella de integridad SHA-256</span>
+
+                <strong class="hash-respaldo">
+
+                    {{ respaldo.sha256|default:"No disponible" }}
+
+                </strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Base de datos de destino</span>
+
+                <strong>
+
+                    {{ destino|default:"No configurada" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% if destino %}
+
+        <div class="contenedor-formulario formulario-m06">
+
+            <h2>Autorización de restauración</h2>
+
+            <p>
+                Completa los siguientes campos para
+                confirmar la operación.
+            </p>
+
+            <form method="post"
+                  action="{% url 'restaurar_respaldo' respaldo.id %}">
+
+                {% csrf_token %}
+
+                {% if formulario.non_field_errors %}
+
+                    <div class="aviso-operacion aviso-peligro">
+
+                        {{ formulario.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="campo-formulario">
+
+                    <label for="{{ formulario.motivo.id_for_label }}">
+
+                        {{ formulario.motivo.label }}
+
+                    </label>
+
+                    {{ formulario.motivo }}
+
+                    {% for error in formulario.motivo.errors %}
+
+                        <div class="error-formulario">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="campo-formulario">
+
+                    <label for="{{ formulario.palabra_confirmacion.id_for_label }}">
+
+                        {{ formulario.palabra_confirmacion.label }}
+
+                    </label>
+
+                    {{ formulario.palabra_confirmacion }}
+
+                    <small class="ayuda-formulario">
+
+                        Escribe RESTAURAR en mayúsculas.
+
+                    </small>
+
+                    {% for error in formulario.palabra_confirmacion.errors %}
+
+                        <div class="error-formulario">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="campo-formulario">
+
+                    <label for="{{ formulario.password.id_for_label }}">
+
+                        {{ formulario.password.label }}
+
+                    </label>
+
+                    {{ formulario.password }}
+
+                    <small class="ayuda-formulario">
+
+                        Introduce la contraseña de tu cuenta
+                        de administrador del sistema.
+
+                    </small>
+
+                    {% for error in formulario.password.errors %}
+
+                        <div class="error-formulario">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="campo-confirmacion">
+
+                    <label>
+
+                        {{ formulario.confirmar }}
+
+                        {{ formulario.confirmar.label }}
+
+                    </label>
+
+                    {% for error in formulario.confirmar.errors %}
+
+                        <div class="error-formulario">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <button type="submit"
+                            class="btn-desactivar btn-restaurar-m06">
+
+                        Confirmar restauración de prueba
+
+                    </button>
+
+                    <a href="{% url 'respaldos' %}"
+                       class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="aviso-operacion aviso-advertencia">
+
+            <strong>Restauración no disponible</strong>
+
+            <p>
+                Todavía no se ha configurado una base
+                de datos de pruebas para realizar
+                la restauración.
+            </p>
+
+            <p>
+                Esta medida evita ejecutar restauraciones
+                sobre una base de datos incorrecta.
+            </p>
+
+        </div>
+
+        <div class="acciones-formulario">
+
+            <a href="{% url 'respaldos' %}"
+               class="btn-secundario">
+
+                Volver al historial de respaldos
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

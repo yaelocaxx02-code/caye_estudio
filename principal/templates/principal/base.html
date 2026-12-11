@@ -1,0 +1,144 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block titulo %}CAYE Estudio{% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        <link rel="stylesheet" href="{% static 'principal/css/estilos.css' %}?v=7">
+    >
+
+</head>
+
+<body>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+
+    <header class="encabezado">
+
+        <h2>CAYE ESTUDIO</h2>
+
+        <div class="usuario">
+
+            <span>
+
+                Usuario: {{ user.username }}
+
+                {% if es_administrador %}
+
+                    | Administrador
+
+                {% elif es_operador %}
+
+                    | Operador
+
+                {% endif %}
+
+            </span>
+
+            <form method="POST" action="{% url 'logout' %}">
+
+                {% csrf_token %}
+
+                <button class="cerrar-sesion" type="submit">
+
+                    Cerrar sesión
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- ESTRUCTURA PRINCIPAL -->
+
+    <div class="estructura">
+
+
+        <!-- MENÚ LATERAL -->
+
+        <aside class="menu-lateral">
+
+            <h3>Menú</h3>
+
+            <nav>
+
+                <a href="{% url 'panel' %}">
+                    Inicio
+                </a>
+
+                <!-- M02 -->
+
+                <a href="{% url 'expedientes' %}">
+                    Expedientes
+                </a>
+
+                <!-- M03 -->
+
+                <a href="{% url 'planillas' %}">
+                    Planillas
+                </a>
+
+                <!-- M04 -->
+
+                <a href="{% url 'documentos' %}">
+                    Documentos
+                </a>
+
+                <!-- M05 -->
+
+                <a href="{% url 'consultas' %}">
+                    Consultas
+                </a>
+
+                <!-- ADMINISTRACIÓN -->
+
+                {% if es_administrador %}
+
+                    <a href="{% url 'administracion' %}">
+                        Administración
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </aside>
+
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <main class="contenido">
+
+            {% block contenido %}
+
+                {% block content %}
+
+                {% endblock %}
+
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,113 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Bitácora de acciones
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Bitácora de acciones</h1>
+
+<p>
+    Consulta el historial de acciones realizadas
+    dentro del sistema.
+</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'administracion' %}"
+       class="btn-secundario">
+        Volver a Administración
+    </a>
+
+</div>
+
+<div class="total-usuarios">
+    Total de registros: {{ total_registros }}
+</div>
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios tabla-bitacora">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Fecha y hora</th>
+                <th>Usuario responsable</th>
+                <th>Acción</th>
+                <th>Módulo</th>
+                <th>Registro afectado</th>
+                <th>Descripción</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for registro in registros %}
+
+                <tr>
+
+                    <td>{{ registro.id }}</td>
+
+                    <td>
+                        {{ registro.fecha_hora|date:"d/m/Y" }}
+                        <br>
+                        {{ registro.fecha_hora|date:"H:i:s" }}
+                    </td>
+
+                    <td>
+                        {{ registro.nombre_usuario }}
+                    </td>
+
+                    <td>
+                        {{ registro.accion }}
+                    </td>
+
+                    <td>
+                        {{ registro.modulo }}
+                    </td>
+
+                    <td>
+                        {{ registro.registro_afectado|default:"No aplica" }}
+                    </td>
+
+                    <td>
+                        {{ registro.descripcion }}
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="bitacora-vacia">
+                        Todavía no existen registros en la bitácora.
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="aviso-bitacora">
+
+    <strong>Información:</strong>
+
+    Los registros de la bitácora son de consulta.
+    No pueden editarse ni eliminarse desde esta interfaz.
+
+</div>
+
+{% endblock %}
+
+

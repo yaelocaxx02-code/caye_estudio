@@ -1,0 +1,353 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Respaldos de base de datos
+{% endblock %}
+
+{% block content %}
+
+<div class="modulo-m06">
+
+    <h1>Respaldos de base de datos</h1>
+
+    <p>
+        Administra las copias de seguridad de PostgreSQL
+        y consulta el historial de respaldos del sistema.
+    </p>
+
+    <div class="barra-usuarios">
+
+        <a href="{% url 'administracion' %}"
+           class="btn-secundario">
+            Volver a administración
+        </a>
+
+    </div>
+
+    <div class="aviso-operacion aviso-informativo">
+
+        <strong>Protección de la información</strong>
+
+        <p>
+            Los respaldos permiten conservar la información
+            registrada en el sistema y recuperarla cuando
+            sea necesario.
+        </p>
+
+        <p>
+            Cada respaldo completado cuenta con una
+            huella digital SHA-256 para verificar
+            la integridad del archivo.
+        </p>
+
+    </div>
+
+    <div class="contenedor-formulario formulario-m06">
+
+        <h2>Generar respaldo manual</h2>
+
+        <p>
+            Genera una copia de seguridad de la base
+            de datos en su estado actual.
+        </p>
+
+        <form method="post"
+              action="{% url 'respaldos' %}">
+
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="campo-confirmacion">
+
+                <label>
+                    {{ formulario.confirmar }}
+                    {{ formulario.confirmar.label }}
+                </label>
+
+                {% for error in formulario.confirmar.errors %}
+
+                    <div class="error-formulario">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit"
+                        class="btn-principal">
+                    Generar respaldo
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="contenedor-detalle">
+
+        <h2>Respaldos mensuales</h2>
+
+        <div class="cuadricula-detalle">
+
+            <div class="dato-detalle">
+
+                <span>Periodicidad prevista</span>
+
+                <strong>Mensual</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Motor de base de datos</span>
+
+                <strong>PostgreSQL</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Herramienta de respaldo</span>
+
+                <strong>pg_dump</strong>
+
+            </div>
+
+            <div class="dato-detalle">
+
+                <span>Verificación de integridad</span>
+
+                <strong>SHA-256</strong>
+
+            </div>
+
+        </div>
+
+        <div class="aviso-operacion aviso-informativo">
+
+            El sistema dispone de un comando para
+            generar respaldos mensuales. Su ejecución
+            automática requiere configurar el
+            programador de tareas del servidor.
+
+        </div>
+
+    </div>
+
+    <div class="contenedor-detalle">
+
+        <h2>Historial de respaldos</h2>
+
+        <p>
+            Consulta las últimas 100 operaciones
+            de respaldo registradas.
+        </p>
+
+        <div class="contenedor-tabla">
+
+            <table class="tabla-usuarios tabla-m06">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Archivo</th>
+                        <th>Tipo</th>
+                        <th>Responsable</th>
+                        <th>Fecha</th>
+                        <th>Tamaño</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for respaldo in respaldos %}
+
+                        <tr>
+
+                            <td>{{ respaldo.id }}</td>
+
+                            <td>
+                                {{ respaldo.nombre_archivo }}
+                            </td>
+
+                            <td>
+                                {{ respaldo.get_tipo_display }}
+                            </td>
+
+                            <td>
+                                {{ respaldo.nombre_usuario|default:"Sistema" }}
+                            </td>
+
+                            <td>
+                                {{ respaldo.fecha_inicio|date:"d/m/Y H:i:s" }}
+                            </td>
+
+                            <td>
+                                {{ respaldo.tamano_bytes|filesizeformat }}
+                            </td>
+
+                            <td>
+
+                                {% if respaldo.estado == 'COMPLETADO' %}
+
+                                    <span class="estado-m06 estado-m06-valido">
+                                        Completado
+                                    </span>
+
+                                {% elif respaldo.estado == 'PROCESANDO' %}
+
+                                    <span class="estado-m06 estado-m06-duplicado">
+                                        Procesando
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="estado-m06 estado-m06-rechazado">
+                                        Fallido
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if respaldo.estado == 'COMPLETADO' %}
+
+                                    <a href="{% url 'restaurar_respaldo' respaldo.id %}"
+                                       class="btn-editar">
+                                        Restaurar en pruebas
+                                    </a>
+
+                                {% else %}
+
+                                    No disponible
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        <tr class="fila-detalle-respaldo">
+
+                            <td colspan="8">
+
+                                <details>
+
+                                    <summary>
+                                        Ver información técnica
+                                    </summary>
+
+                                    <div class="cuadricula-detalle">
+
+                                        <div class="dato-detalle">
+
+                                            <span>Base de datos</span>
+
+                                            <strong>
+                                                {{ respaldo.nombre_base_datos }}
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="dato-detalle">
+
+                                            <span>Fecha de finalización</span>
+
+                                            <strong>
+                                                {{ respaldo.fecha_fin|date:"d/m/Y H:i:s"|default:"Pendiente" }}
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="dato-detalle">
+
+                                            <span>Periodo mensual</span>
+
+                                            <strong>
+                                                {{ respaldo.periodo_mensual|date:"m/Y"|default:"No aplica" }}
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="dato-detalle">
+
+                                            <span>Huella SHA-256</span>
+
+                                            <strong class="hash-respaldo">
+                                                {{ respaldo.sha256|default:"No disponible" }}
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                    {% if respaldo.mensaje %}
+
+                                        <p>
+                                            <strong>Resultado:</strong>
+                                            {{ respaldo.mensaje }}
+                                        </p>
+
+                                    {% endif %}
+
+                                </details>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="8" class="tabla-vacia">
+
+                                Todavía no existen respaldos
+                                registrados en el sistema.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="aviso-operacion aviso-advertencia">
+
+        <strong>Restauración controlada</strong>
+
+        <p>
+            La restauración requiere autorización
+            administrativa, confirmación explícita
+            y verificación de contraseña.
+        </p>
+
+        <p>
+            En esta versión, la restauración se realiza
+            únicamente sobre una base de datos de pruebas
+            independiente, sin reemplazar la base operativa.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

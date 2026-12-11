@@ -1,0 +1,91 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Editar usuario
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Editar usuario</h1>
+
+<p>Modifica los datos de la cuenta seleccionada.</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'usuarios' %}" class="btn-secundario">
+        ← Volver a usuarios
+    </a>
+
+</div>
+
+<div class="contenedor-formulario">
+
+    <h2>Cuenta: {{ usuario.username }}</h2>
+
+    <p>ID del usuario: {{ usuario.id }}</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+            <div class="error-formulario">
+                {{ formulario.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for campo in formulario %}
+
+            <div class="campo-formulario">
+
+                <label for="{{ campo.id_for_label }}">
+
+                    {{ campo.label }}
+
+                    {% if campo.field.required %}
+                        <span class="campo-obligatorio">*</span>
+                    {% endif %}
+
+                </label>
+
+                {{ campo }}
+
+                {% if campo.field.disabled %}
+                    <div class="ayuda-formulario">
+                        Este campo está protegido y no puede modificarse.
+                    </div>
+                {% endif %}
+
+                {% if campo.help_text %}
+                    <div class="ayuda-formulario">
+                        {{ campo.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in campo.errors %}
+                    <div class="error-formulario">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="acciones-formulario">
+
+            <a href="{% url 'usuarios' %}" class="btn-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn-principal">
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

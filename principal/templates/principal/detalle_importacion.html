@@ -1,0 +1,278 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Resultados de importación
+{% endblock %}
+
+{% block content %}
+
+<div class="modulo-m06">
+
+    <h1>Resultados de importación</h1>
+
+    <p>
+        Consulta el resultado y los detalles de la
+        operación de importación histórica.
+    </p>
+
+    <div class="barra-usuarios">
+
+        <a href="{% url 'importaciones' %}"
+           class="btn-secundario">
+            Volver a importaciones
+        </a>
+
+    </div>
+
+    <div class="contenedor-detalle">
+
+        <h2>Información general</h2>
+
+        <div class="cuadricula-detalle">
+
+            <div class="dato-detalle">
+                <span>ID de importación</span>
+                <strong>{{ importacion.id }}</strong>
+            </div>
+
+            <div class="dato-detalle">
+                <span>Archivo importado</span>
+                <strong>{{ importacion.nombre_archivo }}</strong>
+            </div>
+
+            <div class="dato-detalle">
+                <span>Usuario responsable</span>
+                <strong>{{ importacion.nombre_usuario }}</strong>
+            </div>
+
+            <div class="dato-detalle">
+                <span>Estado de la operación</span>
+                <strong>{{ importacion.get_estado_display }}</strong>
+            </div>
+
+            <div class="dato-detalle">
+                <span>Fecha de inicio</span>
+                <strong>
+                    {{ importacion.fecha_inicio|date:"d/m/Y H:i:s" }}
+                </strong>
+            </div>
+
+            <div class="dato-detalle">
+                <span>Fecha de finalización</span>
+                <strong>
+                    {{ importacion.fecha_fin|date:"d/m/Y H:i:s"|default:"Pendiente" }}
+                </strong>
+            </div>
+
+        </div>
+
+        {% if importacion.mensaje %}
+
+            <div class="aviso-operacion aviso-informativo">
+
+                <strong>Resultado de la operación</strong>
+
+                <p>{{ importacion.mensaje }}</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="resumen-m06">
+
+        <div class="tarjeta-resumen-m06">
+
+            <span>Total de registros</span>
+
+            <strong>{{ importacion.total_registros }}</strong>
+
+        </div>
+
+        <div class="tarjeta-resumen-m06 resumen-m06-exito">
+
+            <span>Importados correctamente</span>
+
+            <strong>{{ importacion.registros_importados }}</strong>
+
+        </div>
+
+        <div class="tarjeta-resumen-m06 resumen-m06-advertencia">
+
+            <span>Registros duplicados</span>
+
+            <strong>{{ importacion.registros_duplicados }}</strong>
+
+        </div>
+
+        <div class="tarjeta-resumen-m06 resumen-m06-error">
+
+            <span>Registros rechazados</span>
+
+            <strong>{{ importacion.registros_rechazados }}</strong>
+
+        </div>
+
+    </div>
+
+    <div class="contenedor-detalle">
+
+        <h2>Detalle de registros procesados</h2>
+
+        <p>
+            Consulta el resultado individual de cada
+            registro contenido en el archivo.
+        </p>
+
+        <div class="contenedor-tabla">
+
+            <table class="tabla-usuarios tabla-m06">
+
+                <thead>
+
+                    <tr>
+                        <th>Fila</th>
+                        <th>Referencia</th>
+                        <th>Estado</th>
+                        <th>Resultado</th>
+                        <th>Expediente</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for detalle in detalles %}
+
+                        <tr>
+
+                            <td>{{ detalle.numero_fila }}</td>
+
+                            <td>
+                                {{ detalle.referencia|default:"Sin referencia" }}
+                            </td>
+
+                            <td>
+
+                                {% if detalle.estado == 'IMPORTADO' %}
+
+                                    <span class="estado-m06 estado-m06-valido">
+                                        Importado
+                                    </span>
+
+                                {% elif detalle.estado == 'DUPLICADO' %}
+
+                                    <span class="estado-m06 estado-m06-duplicado">
+                                        Duplicado
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="estado-m06 estado-m06-rechazado">
+                                        Rechazado
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ detalle.mensaje }}</td>
+
+                            <td>
+
+                                {% if detalle.expediente and detalle.expediente.activo %}
+
+                                    <a href="{% url 'detalle_expediente' detalle.expediente.id %}"
+                                       class="btn-editar">
+                                        Ver expediente
+                                    </a>
+
+                                {% else %}
+
+                                    No disponible
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="5" class="tabla-vacia">
+
+                                No existen detalles registrados
+                                para esta importación.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if pagina.has_other_pages %}
+
+            <div class="paginacion-consultas">
+
+                {% if pagina.has_previous %}
+
+                    <a href="?page=1"
+                       class="btn-secundario">
+                        Primera
+                    </a>
+
+                    <a href="?page={{ pagina.previous_page_number }}"
+                       class="btn-secundario">
+                        Anterior
+                    </a>
+
+                {% endif %}
+
+                <span class="indicador-pagina">
+
+                    Página {{ pagina.number }}
+                    de {{ pagina.paginator.num_pages }}
+
+                </span>
+
+                {% if pagina.has_next %}
+
+                    <a href="?page={{ pagina.next_page_number }}"
+                       class="btn-secundario">
+                        Siguiente
+                    </a>
+
+                    <a href="?page={{ pagina.paginator.num_pages }}"
+                       class="btn-secundario">
+                        Última
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="acciones-formulario">
+
+        <a href="{% url 'importaciones' %}"
+           class="btn-principal">
+            Volver a importaciones
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

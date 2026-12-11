@@ -1,0 +1,280 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Gestión de expedientes
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Gestión de expedientes</h1>
+
+<p>
+    Registra, consulta y administra los expedientes
+    de los procesos electivos.
+</p>
+
+
+<!-- ACCIONES PRINCIPALES -->
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'panel' %}" class="btn-secundario">
+        Volver al panel
+    </a>
+
+    <a href="{% url 'nuevo_expediente' %}" class="btn-principal">
+        + Nuevo expediente
+    </a>
+
+    <a href="{% url 'planillas' %}" class="btn-secundario">
+        Gestión de planillas
+    </a>
+
+    {% if es_administrador %}
+
+        <a href="{% url 'colonias' %}" class="btn-secundario">
+            Catálogo de colonias
+        </a>
+
+        <a href="{% url 'procesos_electivos' %}" class="btn-secundario">
+            Procesos electivos
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+<!-- BÚSQUEDA Y FILTROS -->
+
+<div class="contenedor-filtros">
+
+    <h2>Buscar expedientes</h2>
+
+    <form method="get" class="formulario-filtros">
+
+        <div class="campo-formulario">
+
+            <label for="id_q">
+                Número de expediente, colonia o planilla
+            </label>
+
+            <input
+                type="text"
+                name="q"
+                id="id_q"
+                value="{{ filtros.q.value|default_if_none:'' }}"
+                placeholder="Buscar expediente, colonia o planilla..."
+            >
+
+            {% for error in filtros.q.errors %}
+
+                <p class="error-formulario">
+                    {{ error }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="campo-formulario">
+
+            <label for="id_fecha">
+                Fecha de recepción
+            </label>
+
+            {{ filtros.fecha }}
+
+            {% for error in filtros.fecha.errors %}
+
+                <p class="error-formulario">
+                    {{ error }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% for error in filtros.non_field_errors %}
+
+            <p class="error-formulario">
+                {{ error }}
+            </p>
+
+        {% endfor %}
+
+        <div class="acciones-filtros">
+
+            <button type="submit" class="btn-principal">
+                Buscar
+            </button>
+
+            <a href="{% url 'expedientes' %}" class="btn-secundario">
+                Limpiar filtros
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- TOTAL DE EXPEDIENTES -->
+
+<p class="total-usuarios">
+
+    Expedientes encontrados:
+
+    <strong>{{ total_expedientes }}</strong>
+
+</p>
+
+
+<!-- TABLA DE EXPEDIENTES -->
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios tabla-expedientes">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Número de expediente</th>
+                <th>Colonia</th>
+                <th>Proceso electivo</th>
+                <th>Periodo</th>
+                <th>Fecha de recepción</th>
+                <th>Etapa</th>
+                <th>Acciones</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for expediente in expedientes %}
+
+                <tr>
+
+                    <td>{{ expediente.id }}</td>
+
+                    <td>
+                        <strong>
+                            {{ expediente.numero_expediente }}
+                        </strong>
+                    </td>
+
+                    <td>{{ expediente.colonia.nombre }}</td>
+
+                    <td>{{ expediente.proceso_electivo.nombre }}</td>
+
+                    <td>
+                        {{ expediente.proceso_electivo.periodo|default:"Sin definir" }}
+                    </td>
+
+                    <td>
+                        {{ expediente.fecha_recepcion|date:"d/m/Y"|default:"Sin registrar" }}
+                    </td>
+
+                    <td>
+
+                        {% if expediente.etapa == 'Concluido' %}
+
+                            <span class="estado-activo">
+                                Concluido
+                            </span>
+
+                        {% else %}
+
+                            <span class="etapa-expediente">
+                                {{ expediente.etapa|default:"Sin definir" }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-usuario">
+
+                            <a
+                                href="{% url 'detalle_expediente' expediente.id %}"
+                                class="btn-secundario"
+                            >
+                                Consultar
+                            </a>
+
+                            {% if expediente.activo and expediente.etapa != 'Concluido' %}
+
+                                <a
+                                    href="{% url 'editar_expediente' expediente.id %}"
+                                    class="btn-editar"
+                                >
+                                    Editar
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="8">
+
+                        <div class="tabla-vacia">
+
+                            <p>
+                                No se encontraron expedientes
+                                con los criterios seleccionados.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- INFORMACIÓN DEL MÓDULO -->
+
+<div class="contenedor-detalle">
+
+    <h2>Gestión y seguimiento de expedientes</h2>
+
+    <p>
+        Cada expediente concentra la información del proceso
+        electivo y sus planillas asociadas.
+    </p>
+
+    <p>
+        Desde el detalle del expediente podrás consultar
+        su información, registrar planillas, cambiar su etapa
+        y consultar el historial de modificaciones.
+    </p>
+
+    <p>
+        Los expedientes concluidos permanecerán disponibles
+        para consulta, con la edición restringida.
+    </p>
+
+</div>
+
+{% endblock %}

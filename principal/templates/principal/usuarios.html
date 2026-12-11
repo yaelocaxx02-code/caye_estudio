@@ -1,0 +1,150 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+CAYE Estudio | Gestión de usuarios
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Gestión de usuarios</h1>
+
+<p>Administración de cuentas y roles del sistema.</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'administracion' %}" class="btn-secundario">
+        ← Volver a Administración
+    </a>
+
+    <a href="{% url 'nuevo_usuario' %}" class="btn-principal">
+        + Nuevo usuario
+    </a>
+
+</div>
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for usuario in usuarios %}
+
+            <tr>
+                <td>{{ usuario.id }}</td>
+
+                <td>{{ usuario.username }}</td>
+
+                <td>
+                    {% if usuario.is_superuser %}
+                        Administrador
+                    {% else %}
+                        {% for grupo in usuario.groups.all %}
+                            {{ grupo.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            Sin rol
+                        {% endfor %}
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if usuario.is_active %}
+                        <span class="estado-activo">
+                            Activo
+                        </span>
+                    {% else %}
+                        <span class="estado-inactivo">
+                            Inactivo
+                        </span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="acciones-usuario">
+
+                        {% if not usuario.is_superuser or request.user.is_superuser %}
+
+                            <a href="{% url 'editar_usuario' usuario.id %}"
+                               class="btn-editar">
+                                Editar
+                            </a>
+
+                        {% else %}
+
+                            <button type="button" class="btn-editar" disabled>
+                                Editar
+                            </button>
+
+                        {% endif %}
+
+                        {% if not usuario.is_superuser or request.user.is_superuser %}
+
+                            <a href="{% url 'restablecer_password' usuario.id %}"
+                               class="btn-password">
+                                Contraseña
+                            </a>
+
+                        {% else %}
+
+                            <button type="button" class="btn-password" disabled>
+                                Contraseña
+                            </button>
+
+                        {% endif %}
+
+                        {% if not usuario.is_superuser and usuario.id != request.user.id %}
+
+                            {% if usuario.is_active %}
+
+                                <a href="{% url 'cambiar_estado_usuario' usuario.id %}"
+                                   class="btn-desactivar">
+                                    Desactivar
+                                </a>
+
+                            {% else %}
+
+                                <a href="{% url 'cambiar_estado_usuario' usuario.id %}"
+                                   class="btn-activar">
+                                    Activar
+                                </a>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">
+                    No hay usuarios registrados.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<p class="total-usuarios">
+    Usuarios registrados: {{ usuarios|length }}
+</p>
+
+{% endblock %}

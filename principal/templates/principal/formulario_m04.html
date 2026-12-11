@@ -1,0 +1,256 @@
+
+{% extends 'principal/base.html' %}
+
+{% block content %}
+
+<div class="barra-usuarios">
+
+    <div>
+        <h1>{{ titulo_formulario }}</h1>
+        <p>Captura de información para documentos oficiales.</p>
+    </div>
+
+    <a
+        href="{% url 'documentos_expediente' expediente.id %}"
+        class="btn-secundario"
+    >
+        Volver a gestión documental
+    </a>
+
+</div>
+
+
+<!-- INFORMACIÓN DEL EXPEDIENTE -->
+
+<div class="contenedor-detalle">
+
+    <h2>Expediente relacionado</h2>
+
+    <div class="cuadricula-detalle">
+
+        <div class="dato-detalle">
+            <strong>Número de expediente</strong>
+            <p>{{ expediente.numero_expediente }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Colonia</strong>
+            <p>{{ expediente.colonia.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Proceso electivo</strong>
+            <p>{{ expediente.proceso_electivo.nombre }}</p>
+        </div>
+
+        <div class="dato-detalle">
+            <strong>Periodo</strong>
+            <p>
+                {{ expediente.proceso_electivo.periodo|default:"Sin periodo" }}
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- AVISO DE CAPTURA -->
+
+<div class="aviso-operacion aviso-informativo">
+
+    <strong>Captura de información documental</strong>
+
+    <p>
+        Los datos registrados serán reutilizados en los
+        documentos oficiales correspondientes.
+    </p>
+
+    <p>
+        Los campos marcados con un asterisco (*) son obligatorios.
+    </p>
+
+</div>
+
+
+<!-- AVISO PARA RESOLUCIONES -->
+
+{% if titulo_formulario == 'Resolución de procedencia' or titulo_formulario == 'Resolución de validez' %}
+
+<div class="aviso-operacion aviso-advertencia">
+
+    <strong>Registro de resolución oficial</strong>
+
+    <p>
+        La información capturada debe corresponder a la
+        determinación emitida por la autoridad competente.
+        El sistema no determina automáticamente la resolución.
+    </p>
+
+</div>
+
+{% endif %}
+
+
+<!-- AVISO DE INFORMACIÓN COMPARTIDA -->
+
+{% if titulo_formulario == 'Datos de la elección' or titulo_formulario == 'Resultado de planilla' or titulo_formulario == 'Resolución de validez' %}
+
+<div class="aviso-operacion aviso-advertencia">
+
+    <strong>Información electoral compartida</strong>
+
+    <p>
+        Los cambios realizados podrán reflejarse en los
+        documentos de otros expedientes asociados a la
+        misma colonia y proceso electivo.
+    </p>
+
+</div>
+
+{% endif %}
+
+
+<!-- FORMULARIO -->
+
+<div class="contenedor-formulario formulario-m04">
+
+    <h2>{{ titulo_formulario }}</h2>
+
+    <form method="post" autocomplete="off">
+
+        {% csrf_token %}
+
+
+        <!-- ERRORES GENERALES -->
+
+        {% if formulario.non_field_errors %}
+
+        <div class="aviso-operacion aviso-peligro">
+
+            <strong>No fue posible guardar la información.</strong>
+
+            {% for error in formulario.non_field_errors %}
+
+            <p>{{ error }}</p>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- CAMPOS OCULTOS -->
+
+        {% for campo in formulario.hidden_fields %}
+
+            {{ campo }}
+
+            {% for error in campo.errors %}
+
+            <p class="error-formulario">
+                {{ error }}
+            </p>
+
+            {% endfor %}
+
+        {% endfor %}
+
+
+        <!-- CAMPOS VISIBLES -->
+
+        {% for campo in formulario.visible_fields %}
+
+        <div class="campo-formulario">
+
+            {% if campo.field.widget.input_type == 'checkbox' %}
+
+            <div class="campo-confirmacion">
+
+                <label for="{{ campo.id_for_label }}">
+
+                    {{ campo }}
+
+                    {{ campo.label }}
+
+                    {% if campo.field.required %}
+                        *
+                    {% endif %}
+
+                </label>
+
+            </div>
+
+            {% else %}
+
+            <label for="{{ campo.id_for_label }}">
+
+                {{ campo.label }}
+
+                {% if campo.field.required %}
+                    *
+                {% endif %}
+
+            </label>
+
+            {{ campo }}
+
+            {% endif %}
+
+
+            <!-- TEXTO DE AYUDA -->
+
+            {% if campo.help_text %}
+
+            <small class="ayuda-formulario">
+
+                {{ campo.help_text }}
+
+            </small>
+
+            {% endif %}
+
+
+            <!-- ERRORES DEL CAMPO -->
+
+            {% for error in campo.errors %}
+
+            <p class="error-formulario">
+
+                {{ error }}
+
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+
+        <!-- BOTONES -->
+
+        <div class="acciones-formulario">
+
+            <button
+                type="submit"
+                class="btn-principal"
+            >
+                Guardar información
+            </button>
+
+            <a
+                href="{% url 'documentos_expediente' expediente.id %}"
+                class="btn-secundario"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

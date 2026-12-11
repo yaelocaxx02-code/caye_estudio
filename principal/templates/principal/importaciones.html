@@ -1,0 +1,366 @@
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Importaciones históricas
+{% endblock %}
+
+{% block content %}
+
+<div class="modulo-m06">
+
+    <h1>Importaciones históricas</h1>
+
+    <p>
+        Carga, valida e incorpora expedientes históricos
+        a la base de datos del sistema.
+    </p>
+
+    <div class="barra-usuarios">
+
+        <a href="{% url 'administracion' %}"
+           class="btn-secundario">
+            Volver a administración
+        </a>
+
+        <a href="{% url 'plantilla_importacion' %}"
+           class="btn-principal">
+            Descargar plantilla CSV
+        </a>
+
+    </div>
+
+    <div class="aviso-operacion aviso-informativo">
+
+        <strong>Información de importación</strong>
+
+        <p>
+            Selecciona un archivo CSV o Excel con la
+            estructura de la plantilla proporcionada.
+        </p>
+
+        <p>
+            Las colonias y los procesos electivos deben
+            estar registrados y activos en el sistema.
+            Los expedientes duplicados no serán reemplazados.
+        </p>
+
+        <p>
+            Tamaño máximo: 10 MB.
+            Límite: 5,000 registros por archivo.
+        </p>
+
+    </div>
+
+    {% if error %}
+
+        <div class="aviso-operacion aviso-peligro">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+    <div class="contenedor-formulario formulario-m06">
+
+        <h2>Cargar archivo histórico</h2>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              action="{% url 'importaciones' %}">
+
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="campo-formulario">
+
+                <label for="{{ formulario.archivo.id_for_label }}">
+                    {{ formulario.archivo.label }}
+                </label>
+
+                {{ formulario.archivo }}
+
+                <small class="ayuda-formulario">
+                    {{ formulario.archivo.help_text }}
+                </small>
+
+                {% for error in formulario.archivo.errors %}
+                    <div class="error-formulario">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit"
+                        class="btn-principal">
+                    Validar archivo
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if confirmacion %}
+
+        <div class="contenedor-detalle">
+
+            <h2>Vista previa de importación</h2>
+
+            <p>
+                Archivo:
+                <strong>{{ nombre_archivo }}</strong>
+            </p>
+
+            <div class="resumen-m06">
+
+                <div class="tarjeta-resumen-m06">
+                    <span>Registros analizados</span>
+                    <strong>{{ resultados|length }}</strong>
+                </div>
+
+                <div class="tarjeta-resumen-m06">
+                    <span>Registros válidos</span>
+                    <strong>{{ total_validos }}</strong>
+                </div>
+
+            </div>
+
+            <div class="contenedor-tabla">
+
+                <table class="tabla-usuarios tabla-m06">
+
+                    <thead>
+                        <tr>
+                            <th>Fila</th>
+                            <th>Expediente</th>
+                            <th>Estado</th>
+                            <th>Resultado de validación</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for resultado in resultados %}
+
+                            <tr>
+
+                                <td>{{ resultado.fila }}</td>
+
+                                <td>
+                                    {{ resultado.referencia|default:"Sin referencia" }}
+                                </td>
+
+                                <td>
+
+                                    {% if resultado.estado == 'VALIDO' %}
+
+                                        <span class="estado-m06 estado-m06-valido">
+                                            Válido
+                                        </span>
+
+                                    {% elif resultado.estado == 'DUPLICADO' %}
+
+                                        <span class="estado-m06 estado-m06-duplicado">
+                                            Duplicado
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="estado-m06 estado-m06-rechazado">
+                                            Rechazado
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>{{ resultado.mensaje }}</td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="4">
+                                    No se encontraron registros.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if total_validos > 0 %}
+
+                <div class="aviso-operacion aviso-advertencia">
+
+                    <strong>Confirmación requerida</strong>
+
+                    <p>
+                        Únicamente se importarán los registros
+                        que superen la validación definitiva.
+                        Esta vista previa tiene una vigencia
+                        máxima de 15 minutos.
+                    </p>
+
+                </div>
+
+                <form method="post"
+                      action="{% url 'ejecutar_importacion' %}">
+
+                    {% csrf_token %}
+
+                    {{ confirmacion.token }}
+                    {{ confirmacion.non_field_errors }}
+
+                    <div class="campo-confirmacion">
+
+                        <label>
+                            {{ confirmacion.confirmar }}
+                            {{ confirmacion.confirmar.label }}
+                        </label>
+
+                        {{ confirmacion.confirmar.errors }}
+
+                    </div>
+
+                    <div class="acciones-formulario">
+
+                        <button type="submit"
+                                class="btn-principal">
+                            Confirmar importación
+                        </button>
+
+                        <a href="{% url 'importaciones' %}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="aviso-operacion aviso-advertencia">
+                    No existen registros válidos para importar.
+                    Corrige el archivo e inténtalo nuevamente.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <div class="contenedor-detalle">
+
+        <h2>Historial de importaciones</h2>
+
+        <p>
+            Consulta las últimas 100 operaciones de importación.
+        </p>
+
+        <div class="contenedor-tabla">
+
+            <table class="tabla-usuarios tabla-m06">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Archivo</th>
+                        <th>Usuario</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th>Importados</th>
+                        <th>Duplicados</th>
+                        <th>Rechazados</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for importacion in importaciones %}
+
+                        <tr>
+
+                            <td>{{ importacion.id }}</td>
+
+                            <td>
+                                {{ importacion.nombre_archivo }}
+                            </td>
+
+                            <td>
+                                {{ importacion.nombre_usuario }}
+                            </td>
+
+                            <td>
+                                {{ importacion.fecha_inicio|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ importacion.get_estado_display }}
+                            </td>
+
+                            <td>
+                                {{ importacion.total_registros }}
+                            </td>
+
+                            <td>
+                                {{ importacion.registros_importados }}
+                            </td>
+
+                            <td>
+                                {{ importacion.registros_duplicados }}
+                            </td>
+
+                            <td>
+                                {{ importacion.registros_rechazados }}
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'detalle_importacion' importacion.id %}"
+                                   class="btn-editar">
+                                    Ver resultados
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="10" class="tabla-vacia">
+                                Todavía no existen importaciones registradas.
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

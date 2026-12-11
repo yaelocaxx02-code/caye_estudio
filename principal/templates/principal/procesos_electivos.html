@@ -1,0 +1,150 @@
+
+{% extends 'principal/base.html' %}
+
+{% block titulo %}
+Procesos electivos
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Procesos electivos</h1>
+
+<p>
+    Administra los procesos electivos, periodos
+    y fechas correspondientes a las elecciones
+    de mesas directivas de vecinos.
+</p>
+
+<div class="barra-usuarios">
+
+    <a href="{% url 'expedientes' %}" class="btn-secundario">
+        Volver a expedientes
+    </a>
+
+    <a href="{% url 'nuevo_proceso_electivo' %}" class="btn-principal">
+        + Nuevo proceso electivo
+    </a>
+
+</div>
+
+<p class="total-usuarios">
+    Total de procesos electivos: {{ procesos|length }}
+</p>
+
+<div class="contenedor-tabla">
+
+    <table class="tabla-usuarios tabla-procesos">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Nombre del proceso</th>
+                <th>Periodo</th>
+                <th>Fecha de inicio</th>
+                <th>Fecha de finalización</th>
+                <th>Fecha de elección</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for proceso in procesos %}
+
+                <tr>
+
+                    <td>{{ proceso.id }}</td>
+
+                    <td>{{ proceso.nombre }}</td>
+
+                    <td>
+                        {{ proceso.periodo|default:"Sin definir" }}
+                    </td>
+
+                    <td>
+                        {{ proceso.fecha_inicio|date:"d/m/Y"|default:"Sin definir" }}
+                    </td>
+
+                    <td>
+                        {{ proceso.fecha_fin|date:"d/m/Y"|default:"Sin definir" }}
+                    </td>
+
+                    <td>
+                        {{ proceso.fecha_eleccion|date:"d/m/Y"|default:"Sin definir" }}
+                    </td>
+
+                    <td>
+
+                        {% if proceso.activo %}
+
+                            <span class="estado-activo">
+                                Activo
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+                                Inactivo
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-usuario">
+
+                            <a
+                                href="{% url 'editar_proceso_electivo' proceso.id %}"
+                                class="btn-editar"
+                            >
+                                Editar
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="8">
+
+                        <div class="tabla-vacia">
+
+                            <p>
+                                No hay procesos electivos registrados.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="aviso-bitacora">
+
+    <p>
+        Los procesos electivos inactivos conservarán
+        sus expedientes históricos, pero no podrán
+        seleccionarse para nuevos registros.
+    </p>
+
+</div>
+
+{% endblock %}
